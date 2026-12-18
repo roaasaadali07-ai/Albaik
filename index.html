@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>البيك | ALBAIK</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #fff8f2; color: #222; padding-bottom: 90px; }
+
+    header {
+      background: #e31837;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .logo-img {
+      height: 52px;
+      width: 52px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 50%;
+      padding: 4px;
+    }
+    .header-text h1 { font-size: 22px; line-height: 1.2; }
+    .header-text p { font-size: 12px; opacity: 0.92; }
+
+    .hero {
+      background: linear-gradient(135deg, #e31837, #a80d25);
+      color: #fff;
+      text-align: center;
+      padding: 26px 16px;
+    }
+    .hero h2 { font-size: 21px; margin-bottom: 6px; }
+    .hero p { font-size: 14px; opacity: 0.95; }
+
+    .container { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .section-title { font-size: 20px; margin: 18px 0 12px; color: #b80f2a; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-img-wrap {
+      width: 100%;
+      height: 160px;
+      background: #ffe9ec;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card-body { padding: 12px; }
+    .card-body h3 { font-size: 16px; margin-bottom: 4px; }
+    .card-body p { font-size: 12px; color: #666; line-height: 1.4; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px 12px;
+    }
+    .price { font-weight: bold; color: #e31837; font-size: 16px; }
+    .add-btn {
+      background: #e31837;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .add-btn:active { transform: scale(0.96); }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1f1f1f;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 200;
+    }
+    .cart-info { font-size: 14px; }
+    .cart-info strong { color: #ffd166; }
+    .order-btn {
+      background: #25d366;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="logo.png" alt="لوجو البيك" class="logo-img" onerror="this.style.display='none'">
+    <div class="header-text">
+      <h1>البيك | ALBAIK</h1>
+      <p>أشهى الوجبات والساندوتشات والمشروبات</p>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h2>اختار وجبتك واطلبها دلوقتي</h2>
+    <p>ضيف اللي يعجبك للسلة وابعت الطلب جاهز على واتساب</p>
+  </section>
+
+  <main class="container">
+    <h2 class="section-title">الوجبات والساندوتشات</h2>
+    <div class="grid" id="meals"></div>
+
+    <h2 class="section-title">المشروبات والكوبايات والإضافات</h2>
+    <div class="grid" id="drinks"></div>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-info">
+      السلة: <strong id="count">0</strong> صنف | الإجمالي: <strong id="total">0</strong> ر.س
+    </div>
+    <button class="order-btn" onclick="sendWhatsApp()">اطلب واتساب</button>
+  </div>
+
+  <script>
+    const meals = [
+      { id: 1, name: "وجبة بروستد 4 قطع", desc: "دجاج مقرمش + بطاطس + ثوم + خبز", price: 19, img: "broast.jpg" },
+      { id: 2, name: "وجبة مسحب 7 قطع", desc: "قطع فيليه دجاج + صوص كوكتيل وثوم", price: 18, img: "musahab.jpg" },
+      { id: 3, name: "ساندوتش بيج بيك", desc: "صدر دجاج مقرمش مع صوص خاص وخس", price: 14, img: "bigbaik.jpg" },
+      { id: 4, name: "وجبة روبيان 10 قطع", desc: "روبيان جامبو مقرمش + بطاطس + صوص", price: 29, img: "shrimp.jpg" }
+    ];
+
+    const drinks = [
+      { id: 5, name: "بطاطس مقلية", desc: "مقرمشة وساخنة", price: 6, img: "fries.jpg" },
+      { id: 6, name: "كوباية مشروب غازي", desc: "بارد ومنعش", price: 4, img: "drink.jpg" }
+    ];
+
+    const allItems = [...meals, ...drinks];
+    const cart = {};
+
+    function renderList(list, containerId) {
+      const container = document.getElementById(containerId);
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-img-wrap">
+              <img src="${item.img}" alt="${item.name}" onerror="this.parentElement.innerHTML='<span style=&quot;font-size:13px;color:#b80f2a;&quot;>ارفع الصورة: ${item.img}</span>'">
+            </div>
+            <div class="card-body">
+              <h3>${item.name}</h3>
+              <p>${item.desc}</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="price">${item.price} ر.س</span>
+            <button class="add-btn" onclick="addToCart(${item.id})">+ إضافة</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    renderList(meals, "meals");
+    renderList(drinks, "drinks");
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCart();
+    }
+
+    function updateCart() {
+      let count = 0, total = 0;
+      allItems.forEach(item => {
+        if (cart[item.id]) {
+          count += cart[item.id];
+          total += cart[item.id] * item.price;
+        }
+      });
+      document.getElementById("count").textContent = count;
+      document.getElementById("total").textContent = total;
+    }
+
+    function sendWhatsApp() {
+      let lines = ["السلام عليكم، عايز أطلب من البيك:"];
+      let total = 0;
+      allItems.forEach(item => {
+        if (cart[item.id]) {
+          const qty = cart[item.id];
+          const sub = qty * item.price;
+          total += sub;
+          lines.push(`- ${item.name} × ${qty} = ${sub} ر.س`);
+        }
+      });
+      if (total === 0) {
+        alert("ضيف صنف واحد على الأقل للسلة الأول.");
+        return;
+      }
+      lines.push(`الإجمالي: ${total} ر.س`);
+      const phone = "201000000000"; // غيّري الرقم لرقم العميل
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank");
+    }
+  </script>
+
+</body>
+</html>
